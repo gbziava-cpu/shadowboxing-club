@@ -5,7 +5,7 @@ import { money } from '../../src/constants/theme';
 
 export default function More() {
   const { state, logout } = useStore();
-  const myPayments = state.payments.filter((p) => p.memberId === state.user!.id);
+  const myPayments = state.payments.filter((p) => p.memberId === state.user!.id).sort((a, b) => b.at.localeCompare(a.at));
 
   const links: [string, string, string][] = [
     ['🏢 The Gym', 'The space, the equipment and the floor plan', '/gym'],

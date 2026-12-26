@@ -47,8 +47,9 @@ function Page({ p, height, active, last, onNext }: { p: Product; height: number;
 
   return (
     <View style={{ height, overflow: 'hidden', backgroundColor: colors.bg }}>
-      {/* Media fills the lower 62% and melts into the page above it. */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }}>
+      {/* Media fills the lower part and melts into the page above it. On short phones it starts
+          lower, so the product never sits under the price and buttons (which end ~370 px down). */}
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: Math.max(height * 0.38, 330) }}>
         <BuildMedia media={media} placeholder={`${p.name}: build video not made yet`} active={active} onReveal={reveal} />
         <Svg style={{ position: 'absolute', left: 0, right: 0, top: -1, height: '34%' } as any} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
           <Defs>
@@ -91,7 +92,7 @@ function Page({ p, height, active, last, onNext }: { p: Product; height: number;
         accessibilityRole="button"
         accessibilityLabel={last ? 'Back to first product' : 'Next product'}
         hitSlop={10}
-        style={{ position: 'absolute', alignSelf: 'center', bottom: 14, width: 48, height: 44, alignItems: 'center', justifyContent: 'center' }}
+        style={{ position: 'absolute', alignSelf: 'center', bottom: 12, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(13,13,13,0.55)', alignItems: 'center', justifyContent: 'center' }}
       >
         <Ionicons name={last ? 'chevron-up' : 'chevron-down'} size={26} color={colors.text} style={{ opacity: 0.9 }} />
       </Pressable>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useStore } from '../../src/store/AppStore';
 import { Screen, Card, H2, P, Button, Row, Input, fmtDate, fmtTime } from '../../src/components/ui';
 import { colors } from '../../src/constants/theme';
@@ -38,10 +38,19 @@ export default function AdminClasses() {
         <H2>Add a class</H2>
         <Input placeholder="Class name (e.g. Kids Boxing)" value={title} onChangeText={setTitle} />
         <Input placeholder="Coach" value={coach} onChangeText={setCoach} />
-        <Input placeholder="YYYY-MM-DD HH:MM" value={when} onChangeText={setWhen} autoCapitalize="none" />
-        <Row>
-          <Input style={{ flex: 1 }} placeholder="Minutes" value={duration} onChangeText={setDuration} keyboardType="number-pad" />
-          <Input style={{ flex: 1 }} placeholder="Spots" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" />
+        <View style={{ gap: 4 }}>
+          <P size={12}>Date and time</P>
+          <Input placeholder="YYYY-MM-DD HH:MM" value={when} onChangeText={setWhen} autoCapitalize="none" accessibilityLabel="Date and time" />
+        </View>
+        <Row style={{ alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <P size={12}>Length (minutes)</P>
+            <Input placeholder="Minutes" value={duration} onChangeText={setDuration} keyboardType="number-pad" accessibilityLabel="Length in minutes" />
+          </View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <P size={12}>Spots</P>
+            <Input placeholder="Spots" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" accessibilityLabel="Spots" />
+          </View>
         </Row>
         <Button title="Add class" onPress={add} />
       </Card>

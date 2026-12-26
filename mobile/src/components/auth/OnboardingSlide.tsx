@@ -1,4 +1,4 @@
-import { View, Text, Image, ImageSourcePropType } from 'react-native';
+import { View, Image, ImageSourcePropType, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { colors, space, type } from '../../theme/tokens';
 import { entrance } from '../../hooks/useEntrance';
@@ -14,7 +14,8 @@ export type Slide = {
 
 /** One onboarding page: large artwork, bold centered two-line headline, short body. */
 export function OnboardingSlide({ slide, width, active }: { slide: Slide; width: number; active: boolean }) {
-  const art = Math.min(width - 48, 380);
+  const { height } = useWindowDimensions();
+  const art = Math.max(180, Math.min(width - 48, 380, height * 0.42));
   return (
     <View style={{ width, flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, gap: space.xl }}>
       {active && (

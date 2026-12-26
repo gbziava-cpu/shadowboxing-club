@@ -51,7 +51,7 @@ export function Input(props: TextInputProps) {
     <TextInput
       placeholderTextColor={colors.muted}
       {...props}
-      style={[{ backgroundColor: colors.card, color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 12, fontSize: 15 }, props.style]}
+      style={[{ minWidth: 0, backgroundColor: colors.card, color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 12, fontSize: 15 }, props.style]}
     />
   );
 }

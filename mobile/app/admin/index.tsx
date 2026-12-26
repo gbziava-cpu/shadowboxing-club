@@ -60,7 +60,7 @@ export default function Dashboard() {
 
       <Card>
         <H2>Latest payments</H2>
-        {state.payments.slice(0, 8).map((p) => (
+        {[...state.payments].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8).map((p) => (
           <P key={p.id}>{new Date(p.at).toLocaleDateString()} · {nameOf(p.memberId)} · {p.description} · {money(p.amount)}</P>
         ))}
       </Card>
