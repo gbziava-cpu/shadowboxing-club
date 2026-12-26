@@ -1,77 +1,108 @@
-import { useState } from 'react';
-import { View, Text, Image, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
-import { Redirect } from 'expo-router';
+import { useRef, useState } from 'react';
+import { View, Text, Pressable, Alert } from 'react-native';
+import { Redirect, useRouter } from 'expo-router';
 import { useStore } from '../src/store/AppStore';
-import { Button, Input, P, Row, Pill } from '../src/components/ui';
-import { colors, GYM_NAME } from '../src/constants/theme';
+import { useAuth } from '../src/auth/useAuth';
+import { emailError, passwordError, validEmail } from '../src/auth/validate';
+import { useOnboardingSeen } from '../src/hooks/useOnboarding';
+import { AuthLayout, Rise, FormMessage, Input, Button } from '../src/components/auth';
+import { colors, fonts, space, tap, type } from '../src/theme/tokens';
+import { GYM_NAME } from '../src/constants/theme';
 
 export default function Login() {
-  const { state, mode, demoLogin, signIn, signUp, resetPassword } = useStore();
-  const [tab, setTab] = useState<'in' | 'up'>('in');
-  const [name, setName] = useState('');
+  const router = useRouter();
+  const { state, demoLogin } = useStore();
+  const auth = useAuth();
+  const seen = useOnboardingSeen();
+  const passRef = useRef<any>(null);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const [message, setMessage] = useState<{ text: string; tone: 'error' | 'notice' }>({ text: '', tone: 'error' });
   const [busy, setBusy] = useState(false);
 
   if (state.user) return <Redirect href={state.user.role === 'owner' ? '/admin' : '/'} />;
+  if (seen === null) return null;
+  if (!seen) return <Redirect href="/onboarding" />;
 
-  const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
+  const errs = { email: emailError(email), password: passwordError(password) };
 
   const submit = async () => {
-    setError('');
-    if (!validEmail) return setError('Enter a valid email address.');
-    if (mode === 'demo') return demoLogin(name.trim(), email, 'member');
-    if (password.length < 8) return setError('Password must be at least 8 characters.');
-    if (tab === 'up' && !name.trim()) return setError('Enter your name.');
+    setTouched({ email: true, password: true });
+    setMessage({ text: '', tone: 'error' });
+    if (errs.email || errs.password) return;
     setBusy(true);
-    const err = tab === 'in' ? await signIn(email, password) : await signUp(name, email, password);
+    const res = await auth.signIn(email, password);
     setBusy(false);
-    if (err) setError(err);
+    if ('error' in res) setMessage({ text: res.error, tone: 'error' });
+    else if ('notice' in res) setMessage({ text: res.notice, tone: 'notice' });
   };
 
   const forgot = async () => {
-    if (!validEmail) return setError('Type your email first, then tap "Forgot password".');
-    Alert.alert('Password reset', await resetPassword(email));
+    if (!validEmail(email)) {
+      setTouched((t) => ({ ...t, email: true }));
+      return setMessage({ text: 'Type your email above first, then tap “Forgot password?”.', tone: 'error' });
+    }
+    Alert.alert('Password reset', await auth.resetPassword(email));
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 24, gap: 14, paddingTop: 0 }} keyboardShouldPersistTaps="handled">
-        <View style={{ marginHorizontal: -24, height: 300, overflow: 'hidden' }}>
-          <Image source={require('../assets/images/shadow.jpg')} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, backgroundColor: colors.bg, opacity: 0.88 }} />
-          <View style={{ position: 'absolute', left: 24, bottom: 14 }}>
-            <Text style={{ color: colors.text, fontSize: 28, fontWeight: '900', letterSpacing: 1.5, lineHeight: 32 }}>{GYM_NAME.toUpperCase()}</Text>
-            <View style={{ height: 4, width: 56, backgroundColor: colors.accent, marginTop: 6 }} />
-          </View>
+    <AuthLayout
+      headline={'Welcome back\nto the club.'}
+      subtitle={`Log in to ${GYM_NAME}.`}
+      footerText="New here?"
+      footerAction="Sign up"
+      onFooter={() => router.replace('/signup')}
+      extra={auth.kind === 'mock' ? (
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <Text style={[type.body, { fontSize: 12, textAlign: 'center' }]}>Demo mode: no backend, any email and 8+ character password works.</Text>
+          <Button variant="text" title="Owner demo: open admin panel" onPress={() => demoLogin('Owner', 'owner@gym.local', 'owner')} />
         </View>
-
-        {mode === 'backend' && (
-          <Row>
-            <Pill label="Sign in" active={tab === 'in'} onPress={() => { setTab('in'); setError(''); }} />
-            <Pill label="Create account" active={tab === 'up'} onPress={() => { setTab('up'); setError(''); }} />
-          </Row>
-        )}
-
-        {(mode === 'demo' || tab === 'up') && <Input placeholder="Your name" value={name} onChangeText={setName} autoCapitalize="words" textContentType="name" />}
-        <Input placeholder="Email" value={email} onChangeText={(t) => { setEmail(t); setError(''); }} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="emailAddress" />
-        {mode === 'backend' && (
-          <Input placeholder="Password (8+ characters)" value={password} onChangeText={(t) => { setPassword(t); setError(''); }} secureTextEntry textContentType={tab === 'up' ? 'newPassword' : 'password'} autoCapitalize="none" />
-        )}
-        {!!error && <P color={error.startsWith('Account created') ? colors.success : colors.danger}>{error}</P>}
-
-        <Button title={busy ? 'Please wait…' : mode === 'demo' ? 'Sign in / Create account' : tab === 'in' ? 'Sign in' : 'Create account'} onPress={submit} disabled={busy} />
-        {mode === 'backend' && tab === 'in' && <Button small variant="ghost" title="Forgot password" onPress={forgot} />}
-
-        {mode === 'demo' && (
-          <>
-            <View style={{ height: 12 }} />
-            <Button title="Owner demo: open admin panel" variant="ghost" onPress={() => demoLogin('Owner', 'owner@gym.local', 'owner')} />
-            <P size={12}>Demo mode: no backend connected, so data stays on this phone. Add the Supabase keys to go live.</P>
-          </>
-        )}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      ) : null}
+    >
+      <Rise order={1}>
+        <Input
+          label="Email"
+          placeholder="you@example.com"
+          value={email}
+          onChangeText={(t) => { setEmail(t); setMessage({ text: '', tone: 'error' }); }}
+          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+          error={touched.email ? errs.email : ''}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          onSubmitEditing={() => passRef.current?.focus()}
+        />
+      </Rise>
+      <Rise order={2}>
+        <View style={{ gap: 2 }}>
+          <Input
+            ref={passRef}
+            label="Password"
+            placeholder="Your password"
+            password
+            value={password}
+            onChangeText={(t) => { setPassword(t); setMessage({ text: '', tone: 'error' }); }}
+            onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+            error={touched.password ? errs.password : ''}
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={submit}
+          />
+          <Pressable onPress={forgot} accessibilityRole="button" accessibilityLabel="Forgot password?" hitSlop={6} style={{ alignSelf: 'flex-end', minHeight: tap, justifyContent: 'center', paddingRight: space.sm }}>
+            <Text style={{ color: colors.label, fontFamily: fonts.medium, fontSize: 13 }}>Forgot password?</Text>
+          </Pressable>
+        </View>
+      </Rise>
+      <FormMessage text={message.text} tone={message.tone} />
+      <Rise order={3}>
+        <Button title="Log in" onPress={submit} loading={busy} />
+      </Rise>
+    </AuthLayout>
   );
 }
