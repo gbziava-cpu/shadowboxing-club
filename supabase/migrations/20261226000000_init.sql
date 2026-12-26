@@ -354,6 +354,14 @@ begin
   delete from auth.users where id = p_member;
 end $$;
 
+-- Table access for the API roles. Row level security above still decides which rows each user sees.
+grant usage on schema public to anon, authenticated;
+grant select on public.plans, public.classes, public.products, public.fights, public.tracks, public.announcements to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.buy_plan(text), public.book_class(uuid), public.checkout(jsonb), public.entry_code(),
+  public.check_in(text), public.manual_check_in(uuid), public.extend_member(uuid, int), public.delete_member(uuid),
+  public.is_owner() to authenticated;
+
 revoke all on function private.admit(uuid) from public;
 revoke execute on function public.is_active_member(uuid) from anon;
 
