@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Shadowboxing Club",
+    "slug": "shadowboxing-club",
+    "scheme": "sbclub",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.shadowboxingclub.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan member QR codes at the entrance."
+      }
+    },
+    "android": {
+      "package": "com.shadowboxingclub.app",
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan member QR codes at the entrance."
+        }
+      ],
+      "expo-notifications",
+      "expo-status-bar"
+    ]
+  }
+}
