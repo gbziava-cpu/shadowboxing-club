@@ -24,7 +24,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home') }} />
       <Tabs.Screen name="pass" options={{ title: 'My Pass', tabBarIcon: icon('qr-code') }} />
       <Tabs.Screen name="classes" options={{ title: 'Classes', tabBarIcon: icon('calendar') }} />
-      <Tabs.Screen name="shop" options={{ title: 'Shop', tabBarIcon: icon('bag-handle') }} />
+      <Tabs.Screen name="shop" options={{ title: 'Shop', headerShown: false, tabBarIcon: icon('bag-handle') }} />
       <Tabs.Screen name="chat" options={{ title: 'Community', tabBarIcon: icon('chatbubbles') }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('menu') }} />
     </Tabs>
